@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file: lady-img: https://cdn.discordapp.com https://media.discordapp.net; media-src file:; font-src 'self'">
+<title>Lady Lilith</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <div class="marca">
+      <img class="av av-lilith" id="topo-av" src="lilith-96.png" alt="">
+      <div class="marca-txt">
+        <span class="nome">Lady Lilith</span>
+        <span class="estado" id="estado" role="status" aria-live="polite"><i class="ponto"></i><span id="estado-txt">Desligada</span></span>
+      </div>
+    </div>
+    <div class="acoes">
+      <button class="btn alternar" id="btn-papo" aria-pressed="false" title="Modo papo: tudo o que você fala vai para ela, sem chamar pelo nome">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H8l-4 4z"/></svg><span>Papo</span></button>
+      <button class="btn alternar" id="btn-silencio" aria-pressed="false" title="Silenciar por 3 minutos (Ctrl+Alt+L). Aviso de gank, roam e objetivo iniciado continua.">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg><span id="silencio-txt">Silenciar</span></button>
+      <button class="btn primario" id="btn-ligar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></svg><span id="ligar-txt">Ligar</span></button>
+    </div>
+  </header>
+
+  <nav class="trilho" aria-label="Seções">
+    <button class="aba ativa" data-aba="aovivo" title="Ao vivo (Ctrl+1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H8l-4 4z"/></svg><span>Ao vivo</span></button>
+    <button class="aba" data-aba="call" title="Quem está na call (Ctrl+2)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.6 4.5 4.5"/></svg><span>Call</span></button>
+    <button class="aba" data-aba="memoria" title="Memória no Obsidian (Ctrl+3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg><span>Memória</span></button>
+    <button class="aba" data-aba="ajustes" title="Ajustes (Ctrl+,)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span>Ajustes</span></button>
+  </nav>
+
+  <main>
+    <section id="aovivo" class="painel ativo" aria-label="Conversa ao vivo">
+      <!-- Palco da partida (fase 2): aparece na seleção, em jogo e no fim. A fala dela fica no topo; embaixo, uma vista por vez. -->
+      <div id="palco" class="palco" hidden>
+        <div class="fala-destaque" id="fala-destaque" aria-live="polite">
+          <img class="av-recorte" id="fala-av" src="lilith-96.png" alt="">
+          <div class="fala-corpo">
+            <span class="rotulo">Lady Lilith <span id="fala-hora" class="rotulo-meta"></span></span>
+            <p id="fala-texto">Ela fala aqui o que importa.</p>
+          </div>
+        </div>
+
+        <section id="vista-selecao" class="vista" aria-label="Lousa da seleção" hidden>
+          <header class="lousa-cab bloco" data-i="0">
+            <div class="deixa">
+              <span class="rotulo" id="lousa-etapa">Seleção</span>
+              <strong id="lousa-deixa">Aguardando</strong>
+            </div>
+            <div class="relogio" id="relogio" role="timer" aria-live="off">
+              <span class="rotulo" id="relogio-acao"></span>
+              <b id="relogio-num">--</b>
+              <i class="relogio-trilha"><i id="relogio-barra"></i></i>
+            </div>
+          </header>
+          <div class="lousa-grade">
+            <section class="time bloco" data-i="1" aria-label="Seu time">
+              <h3 class="rotulo">Seu time</h3>
+              <ol id="meu-time" class="lista-time"></ol>
+              <p class="bans"><span class="rotulo">Bans</span><span id="bans-meu"></span></p>
+            </section>
+            <section class="centro">
+              <div class="bloco opcoes" id="bloco-opcoes" data-i="2">
+                <h3 class="rotulo">Opções <span class="rotulo-meta">você decide</span></h3>
+                <ol id="sugestoes" class="sugestoes"></ol>
+                <p id="travado" class="travado" hidden></p>
+              </div>
+              <div class="bloco runas" id="lousa-runas" data-i="3" hidden>
+                <h3 class="rotulo">Runas <span class="rotulo-meta">sugestão, você monta</span></h3>
+                <div id="runas"></div>
+              </div>
+              <!-- 18/12: build do confronto com ícones (inicial, núcleo com setas, 4º-6º item com "OU") -->
+              <div class="bloco build-sel" id="lousa-build" data-i="4" hidden>
+                <h3 class="rotulo">Build <span class="rotulo-meta">sugestão, você compra</span></h3>
+                <div id="build-sel"></div>
+              </div>
+            </section>
+            <section class="lado-deles">
+            <div class="bloco oponente" id="bloco-oponente" data-i="1">
+              <h3 class="rotulo">Oponente de rota</h3>
+              <div id="oponente"></div>
+            </div>
+            <section class="time deles bloco" data-i="2" aria-label="Inimigos">
+              <h3 class="rotulo">Inimigos</h3>
+              <ol id="inimigos" class="lista-time"></ol>
+              <p class="bans"><span class="rotulo">Bans</span><span id="bans-deles"></span></p>
+            </section>
+            </section>
+          </div>
+        </section>
+
+        <section id="vista-jogo" class="vista" aria-label="Em jogo" hidden>
+          <div class="jogo-grade">
+            <section class="bloco build" data-i="0">
+              <h3 class="rotulo">Próximo item <span class="rotulo-meta" id="jogo-tempo"></span></h3>
+              <div class="prox-linha"><span id="build-proximo-ic" class="ic-slot"></span><strong id="build-proximo" class="grande">—</strong></div>
+              <p id="build-motivo" class="motivo"></p>
+              <ol id="build-itens" class="itens" aria-label="Build"></ol>
+              <div id="build-arvore" class="arvore-item" aria-label="Árvore do item" hidden></div>
+              <p id="build-troca" class="troca" hidden></p>
+            </section>
+            <section class="bloco objetivo" data-i="1">
+              <h3 class="rotulo">Objetivo <span class="rotulo-meta">opção, não ordem</span></h3>
+              <strong id="obj-texto" class="grande">—</strong>
+              <p id="obj-motivo" class="motivo"></p>
+              <p id="jogo-runas" class="troca" hidden title="Runa não muda durante a partida; ajuste vale para a próxima seleção"></p>
+            </section>
+            <section class="bloco stats" data-i="2" aria-label="Sua rota">
+              <h3 class="rotulo">Sua rota</h3>
+              <dl id="stats" class="stats-grade"></dl>
+            </section>
+          </div>
+          <div class="jogo-acoes bloco" data-i="3">
+            <button class="btn grande-btn" id="j-silencio" aria-pressed="false" title="Silenciar por 3 minutos (Ctrl+Alt+L). Aviso de gank, roam e objetivo iniciado continua.">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg><span id="j-silencio-txt">Silenciar</span></button>
+            <button class="btn alternar grande-btn" id="j-papo" aria-pressed="false" title="Modo papo: tudo o que você fala vai para ela">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H8l-4 4z"/></svg><span>Papo</span></button>
+            <div class="segmentos modo" id="j-modo" role="radiogroup" aria-label="Modo da Lady">
+              <button class="seg" data-modo="coach" role="radio" title="Ela avisa sozinha o que achar importante">Coach</button>
+              <button class="seg" data-modo="pergunto" role="radio" title="Ela só fala quando você perguntar">Pergunto</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="vista-fim" class="vista" aria-label="Fim de partida" hidden>
+          <div class="fim-cartao bloco" data-i="0">
+            <img class="av-recorte grande" src="lilith-96.png" alt="">
+            <span class="rotulo">Fim de partida</span>
+            <h2>O que ela achou</h2>
+            <p id="fim-texto"></p>
+            <button class="btn" id="fim-fechar">Fechar</button>
+          </div>
+        </section>
+      </div>
+      <div class="conversa-area">
+        <ol id="conversa" class="conversa" aria-live="polite" aria-relevant="additions"></ol>
+        <div class="vazio" id="vazio">
+          <img src="lilith-96.png" alt="" class="vazio-av">
+          <p id="vazio-txt">Ligue a Lady para ela entrar na sua call.</p>
+        </div>
+      </div>
+      <aside class="lateral" aria-label="Na call">
+        <h2 class="titulo-sec">Na call <span id="canal-nome" class="sec-meta"></span></h2>
+        <ul id="membros-lateral" class="membros"></ul>
+      </aside>
+      <footer class="rodape">
+        <span id="rodape-info"></span>
+        <button class="btn-link" id="btn-detalhes" aria-expanded="false">Detalhes técnicos</button>
+      </footer>
+      <pre id="log" class="log" hidden></pre>
+    </section>
+
+    <section id="call" class="painel" aria-label="Quem está na call">
+      <h2 class="titulo-pag">Na call <span id="canal-nome-2" class="sec-meta"></span></h2>
+      <ul id="membros" class="membros grande"></ul>
+      <p class="ajuda">Para mudar como ela chama alguém, basta a pessoa dizer na call "me chama de …". Também dá para editar o arquivo de apelidos no Obsidian (Memória › Abrir no Obsidian).</p>
+    </section>
+
+    <section id="memoria" class="painel" aria-label="Memória">
+      <div class="barra">
+        <div class="segmentos" role="tablist">
+          <button class="seg ativo" data-doc="viva" role="tab">Jeito dela</button>
+          <button class="seg" data-doc="apelidos" role="tab">Apelidos</button>
+          <button class="seg" data-doc="girias" role="tab">Gírias</button>
+          <button class="seg" data-doc="partidas" role="tab">Partidas</button>
+        </div>
+        <span class="espaco"></span>
+        <button class="btn" id="btn-obsidian">Abrir no Obsidian</button>
+      </div>
+      <article id="doc" class="doc"></article>
+    </section>
+
+    <section id="ajustes" class="painel" aria-label="Ajustes">
+      <h2 class="titulo-pag">Ajustes</h2>
+      <div class="grupo">
+        <label class="linha" for="voz"><span>Voz da Lady<small>Vale na próxima vez que ligar.</small></span><select id="voz"></select></label>
+        <div class="linha"><span>Tamanho do texto</span>
+          <div class="segmentos" id="escala"><button class="seg" data-escala="0.9">P</button><button class="seg" data-escala="1">M</button><button class="seg" data-escala="1.15">G</button></div></div>
+        <div class="linha"><span>Voz dos amigos na nuvem<small>Melhora o texto, mas o áudio deles sai do seu PC.</small></span>
+          <button class="interruptor" id="chave-nuvem" role="switch" aria-checked="false"><i></i></button></div>
+        <div class="linha"><span>Sons da interface<small>Curtos e baixos; não vão para a call.</small></span>
+          <button class="interruptor" id="chave-sons" role="switch" aria-checked="true"><i></i></button></div>
+        <div class="linha"><span>Modo em jogo<small>Coach: ela avisa sozinha. Pergunto: só responde.</small></span>
+          <div class="segmentos" id="modo-ajuste"><button class="seg" data-modo="coach">Coach</button><button class="seg" data-modo="pergunto">Pergunto</button></div></div>
+      </div>
+      <h3 class="titulo-sec">Amostras de voz</h3>
+      <ul class="amostras" id="amostras"></ul>
+      <h3 class="titulo-sec">Atalhos</h3>
+      <dl class="atalhos">
+        <dt>Ctrl+Alt+L</dt><dd>Silenciar ou voltar a falar (funciona com o jogo aberto)</dd>
+        <dt>Ctrl+1 a 3</dt><dd>Trocar de seção</dd>
+        <dt>Ctrl+,</dt><dd>Ajustes</dd>
+      </dl>
+      <p class="sobre" id="sobre"></p>
+    </section>
+  </main>
+</div>
+<audio id="player"></audio>
+<script src="previa.js"></script>
+<script src="sons.js"></script>
+<script src="icones.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
